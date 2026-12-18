@@ -1,0 +1,57 @@
+{
+  "input": {
+    "budget": "10250000",
+    "capacity": "30",
+    "share": "70"
+  },
+  "plan": [
+    {
+      "name": "Toraja Kalosi",
+      "type": "Arabica",
+      "quality": 92,
+      "norm": 1,
+      "kg": 21,
+      "cost": 1785000,
+      "profit": 1050000
+    },
+    {
+      "name": "Gayo Wine",
+      "type": "Arabica",
+      "quality": 94,
+      "norm": 0.8672257162823205,
+      "kg": 9,
+      "cost": 810000,
+      "profit": 450000
+    },
+    {
+      "name": "Lampung Robusta",
+      "type": "Robusta",
+      "quality": 77,
+      "norm": 0.3071777977438354,
+      "kg": 0,
+      "cost": 0,
+      "profit": 0
+    },
+    {
+      "name": "Temanggung Robusta",
+      "type": "Robusta",
+      "quality": 71,
+      "norm": 0.06262353998203045,
+      "kg": 0,
+      "cost": 0,
+      "profit": 0
+    },
+    {
+      "name": "Java Preanger",
+      "type": "Arabica",
+      "quality": 76,
+      "norm": 0,
+      "kg": 0,
+      "cost": 0,
+      "profit": 0
+    }
+  ],
+  "cost": 2595000,
+  "profit": 1500000,
+  "kg": 30
+}
