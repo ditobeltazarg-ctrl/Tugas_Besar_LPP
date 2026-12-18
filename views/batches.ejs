@@ -1,0 +1,36 @@
+<h1>Dapur kopi</h1>
+<p class="muted">Kamu berdiri di depan mesin sangrai sambil memegang buku catatan. Cacat diundi otomatis oleh QC. XP = berat × 5 + setengah skor kualitas − 2 per cacat.</p>
+<section class="kitchen">
+  <div class="kwall"><div class="ksign">DAPUR KOPI</div><div class="kshelf"><span>☕</span><span>🫖</span><span>☕</span><span>🥛</span><span>☕</span></div><div class="clock">🕒</div></div>
+  <div class="kcounter">
+  <% if(beans.length){ %>
+  <form class="machine" method="post" action="/batches">
+    <div class="steam"><i></i><i></i><i></i></div>
+    <div class="mhead">MESIN SANGRAI <span class="led"></span></div>
+    <div class="mrow">
+      <label>Pilih karung<select name="BeanId" id="bean"><% beans.forEach(b=>{ %><option value="<%=b.id%>" data-q="<%=make(b).quality()%>" data-d="<%=make(b).defectRate()%>"><%=b.name%></option><% }) %></select></label>
+      <label>Timbangan (kg)<input class="lcd" type="number" step="0.1" min="0.1" name="kg" id="kg" placeholder="0.0" required></label>
+    </div>
+    <label>Catatan resep<input name="note" placeholder="mis. sangrai medium, 12 menit"></label>
+    <div class="readout"><span>Perkiraan hadiah</span><b id="pv">~5 XP</b><small id="pd"></small></div>
+    <button class="lever">Tarik tuas dan mulai sangrai</button>
+  </form>
+  <script>const f=()=>{const o=bean.selectedOptions[0],q=+o.dataset.q,r=+o.dataset.d,k=+kg.value||0;pv.textContent='~'+Math.max(5,Math.round(k*5+q*.5-r*k*2))+' XP';pd.textContent='cacat ±'+(r*k).toFixed(1)+' (hasil asli diundi QC)'};['bean','kg'].forEach(i=>document.getElementById(i).addEventListener('input',f));f()</script>
+  <% } else { %><p class="emptyw">Belum ada karung di gudang. <a href="/beans/new">Tambahkan biji dulu.</a></p><% } %>
+  </div>
+  <div class="pov">
+    <div class="notebook"><div class="rings"><% for(let i=0;i<9;i++){ %><i></i><% } %></div>
+      <div class="pages"><h2>Buku catatan sangrai</h2><p class="who">milik: kamu, si roaster</p>
+      <% if(!batches.length){ %><p class="line">Halaman masih kosong. Sangrai batch pertamamu!</p><% } %>
+      <% batches.forEach(b=>{ %><p class="line"><span class="dt"><%=b.createdAt.toLocaleDateString('id-ID',{day:'numeric',month:'short'})%></span>
+        <span class="nm"><%=b.Bean.name%></span><span><%=b.kg%> kg</span><span class="df <%= b.defects?'':'zero' %>"><%= b.defects?b.defects+' cacat':'bersih ✓' %></span><span class="xpn">+<%=Game.xpOf(b)%></span></p><% }) %></div></div>
+    <svg class="hands" viewBox="0 0 700 150" aria-hidden="true">
+      <path d="M0 150 L0 70 Q50 40 110 58 L150 150Z" fill="#6b3a26"/><path d="M0 150 L0 100 Q40 80 90 92 L112 150Z" fill="#000" opacity=".12"/>
+      <ellipse cx="118" cy="46" rx="46" ry="27" fill="#e8b48a" transform="rotate(-18 118 46)"/><ellipse cx="170" cy="14" rx="30" ry="12" fill="#e8b48a" transform="rotate(-8 170 14)"/>
+      <path d="M92 60 L116 34 M108 66 L132 40" stroke="#c98f66" stroke-width="3" stroke-linecap="round"/>
+      <path d="M700 150 L700 70 Q650 40 590 58 L550 150Z" fill="#6b3a26"/><path d="M700 150 L700 100 Q660 80 610 92 L588 150Z" fill="#000" opacity=".12"/>
+      <ellipse cx="582" cy="46" rx="46" ry="27" fill="#e8b48a" transform="rotate(18 582 46)"/><ellipse cx="530" cy="14" rx="30" ry="12" fill="#e8b48a" transform="rotate(8 530 14)"/>
+      <path d="M608 60 L584 34 M592 66 L568 40" stroke="#c98f66" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+  </div>
+</section>
