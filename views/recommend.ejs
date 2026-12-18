@@ -1,0 +1,58 @@
+<h1>Asisten AI barista</h1>
+<p class="muted">Ceritakan seleramu lewat slider. Asisten menghitung kemiripan selera dengan profil tiap biji (k-NN sederhana: jarak Euclidean pada aroma, body, dan rasio margin yang dinormalisasi), lalu mengurutkan karung dari yang paling cocok.</p>
+<% if(!beans.length){ %><p class="emptyw" style="background:#4d3019;border-radius:20px">Belum ada karung untuk direkomendasikan. <a href="/beans/new">Tambahkan biji dulu.</a></p><% } else {
+  const cmax = Math.ceil(Math.max(...beans.map(b=>b.cost)) / 5000) * 5000, cmin = Math.max(5000, Math.floor(Math.min(...beans.map(b=>b.cost)) / 5000) * 5000 - 5000); %>
+<section class="warehouse depot ai">
+  <div class="whtop"><i class="lamp l1"></i><i class="lamp l2"></i><div class="sign">MEJA BARISTA AI</div>
+    <div class="chalk">Paling cocok<b id="topName">...</b><span id="topSim">menghitung</span></div></div>
+  <div class="shelf aishelf">
+    <% beans.forEach(b=>{ %>
+    <figure class="slot aislot" id="s<%=b.id%>" data-id="<%=b.id%>">
+      <span class="crown">👑</span>
+      <div class="sack"><%- include('sack',{id:'r'+b.id,type:b.type}) %><div class="stencil"><%=b.name%><small><%=b.type%></small></div></div>
+      <figcaption class="paper"><span class="stamp rk">#</span>
+        <div class="meter"><i></i></div>
+        <p class="pc">0% cocok</p><p class="why"></p></figcaption>
+    </figure><% }) %>
+  </div>
+  <div class="crew center"><div class="mwrap sm"><div class="bob"><%- include('mascot',{rank:game.rank}) %></div></div><div class="bubble flat" id="say">Geser selera di panel bawah, aku hitung ulang tiap kali.</div></div>
+</section>
+<form class="machine control" onsubmit="return false">
+  <div class="mhead">PANEL SELERA <span class="led"></span></div>
+  <div class="mrow">
+    <label>🌸 Aroma harum<div class="readout"><b id="aOut">7</b><small>/10</small></div><input type="range" class="dial" id="aroma" min="0" max="10" step="1" value="7"></label>
+    <label>💪 Body kental<div class="readout"><b id="bOut">5</b><small>/10</small></div><input type="range" class="dial" id="body" min="0" max="10" step="1" value="5"></label>
+  </div>
+  <div class="mrow">
+    <label>💰 Kejar untung<div class="readout"><b id="mOut">5</b><small>/10</small></div><input type="range" class="dial" id="margin" min="0" max="10" step="1" value="5"></label>
+    <label>🪙 Modal maks. per kg<div class="readout"><b id="cOut">Rp 0</b></div><input type="range" class="dial" id="maxCost" min="<%=cmin%>" max="<%=cmax%>" step="5000" value="<%=cmax%>"></label>
+  </div>
+</form>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), rp = n => 'Rp ' + Math.round(n).toLocaleString('id-ID');
+  let t, seq = 0;
+  async function update() {
+    const my = ++seq, v = k => +$(k).value;
+    $('aOut').textContent = v('aroma'); $('bOut').textContent = v('body'); $('mOut').textContent = v('margin'); $('cOut').textContent = rp(v('maxCost'));
+    const r = await (await fetch(`/recommend/preview?aroma=${v('aroma')}&body=${v('body')}&margin=${v('margin')}&maxCost=${v('maxCost')}`)).json();
+    if (my !== seq) return;
+    r.forEach(x => {
+      const el = $('s' + x.id), pct = Math.round(x.sim * 100);
+      el.style.setProperty('--sim', x.over ? 0.25 : x.sim);
+      el.classList.toggle('best', x.rank === 1 && !x.over); el.classList.toggle('over', x.over);
+      el.style.order = x.rank;
+      el.querySelector('.rk').textContent = x.over ? 'Mahal' : '#' + x.rank;
+      el.querySelector('.meter i').style.width = pct + '%';
+      el.querySelector('.pc').textContent = x.over ? 'di atas modal maksimal' : pct + '% cocok';
+    });
+    const top = r[0];
+    if (!top || top.over) { $('topName').textContent = '-'; $('topSim').textContent = 'semua melewati modal'; $('say').textContent = 'Semua biji lebih mahal dari batas modalmu. Naikkan batasnya ya.'; return; }
+    $('topName').textContent = top.name; $('topSim').textContent = Math.round(top.sim * 100) + '% cocok';
+    $('say').textContent = 'Cobain ' + top.name + '! Kemiripannya ' + Math.round(top.sim * 100) + '% dengan seleramu.';
+  }
+  ['aroma', 'body', 'margin', 'maxCost'].forEach(i => $(i).addEventListener('input', () => { clearTimeout(t); t = setTimeout(update, 40); }));
+  update();
+})();
+</script>
+<% } %>

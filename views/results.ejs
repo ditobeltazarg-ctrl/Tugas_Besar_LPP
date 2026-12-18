@@ -1,0 +1,47 @@
+<% const used = r.plan.filter(p=>p.kg>0); %>
+<h1>Truk siap berangkat</h1>
+<p class="muted">Karung dimuat sesuai peringkat skor. Tekan tuas untuk mengirim truknya.</p>
+<section class="warehouse depot" id="stage">
+  <div class="whtop"><i class="lamp l1"></i><i class="lamp l2"></i><div class="sign">SIAP KIRIM</div>
+    <div class="chalk">Estimasi laba<b id="prof">Rp 0</b><span><%=r.kg%> kg · modal Rp <%=fmt(r.cost)%></span></div></div>
+  <%- include('truck',{id:'scene'}) %>
+  <ul class="legend" id="legend"></ul>
+  <div class="crew center"><div class="mwrap sm"><div class="bob"><%- include('mascot',{rank:game.rank}) %></div></div><div class="bubble flat" id="say">Lagi memuat karung...</div></div>
+  <p class="deckbtns"><button class="lever slim" id="go" disabled>Tarik tuas, berangkat!</button> <button class="btn ghost" id="again">Muat ulang</button> <a class="btn" href="/optimizer">Coba skenario lain</a></p>
+</section>
+
+<section class="waybill">
+  <h2>Surat jalan</h2>
+  <% if(!used.length){ %><p class="wl">Anggaran terlalu kecil, belum ada karung yang bisa dibeli.</p><% } %>
+  <% r.plan.forEach((p,i)=>{ if(p.kg>0){ %>
+  <p class="wl"><span class="dot" style="background:<%= ['#e0483a','#4f8fb6','#8fae4a','#a371c9','#e98a7a','#3aa6a0','#d98a1d'][i%7] %>"><%=i+1%></span>
+    <span class="nm"><%=p.name%></span><span><%=p.kg%> kg</span><span class="gain">+Rp <%=fmt(p.profit)%></span></p><% } }) %>
+  <p class="foot">Laporan disimpan ke <code><%=file%></code></p>
+</section>
+
+<script id="data" type="application/json"><%- JSON.stringify({ plan: r.plan, capacity: +input.capacity, profit: r.profit, kg: r.kg }).replace(/</g,'\\u003c') %></script>
+<script src="/truck.js?v=<%=v%>"></script>
+<script>
+(() => {
+  const D = JSON.parse(document.getElementById('data').textContent), $ = id => document.getElementById(id);
+  const dock = $('scene'), bed = dock.querySelector('.bed'), stage = $('stage'), say = $('say');
+  function load() {
+    dock.classList.remove('go'); Truck.clear(bed); $('go').disabled = true; $('prof').textContent = 'Rp 0';
+    say.textContent = 'Lagi memuat karung...';
+    const n = Truck.paint(bed, D.plan, D.capacity, { drop: true, delay: .3, step: .11 });
+    Truck.legend($('legend'), D.plan);
+    const t = .3 + n * .11 + .6;
+    setTimeout(() => {
+      Truck.countUp($('prof'), D.profit); $('go').disabled = false;
+      say.textContent = n ? 'Semua karung sudah naik. Tarik tuasnya!' : 'Tidak ada yang bisa dimuat. Naikkan anggaran dulu ya.';
+    }, t * 1000);
+  }
+  $('go').addEventListener('click', () => {
+    if (dock.classList.contains('go')) return;
+    $('go').disabled = true; dock.classList.add('go'); say.textContent = 'Brrrm! Meluncur mengantar kopi...';
+    setTimeout(() => { Truck.coinRain(stage, 45); say.textContent = 'Terkirim! Koin masuk dompet 🎉'; }, 1900);
+  });
+  $('again').addEventListener('click', load);
+  load();
+})();
+</script>

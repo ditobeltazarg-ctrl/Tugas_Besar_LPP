@@ -1,0 +1,27 @@
+<% const kg=batches.reduce((s,b)=>s+b.kg,0), qa=batches.length?batches.reduce((s,b)=>s+make(b.Bean).quality(),0)/batches.length:0, R=Game.RANKS; %>
+<section class="hero">
+  <div class="mwrap"><div class="bubble"><%=game.tip%></div><div class="bob"><%- include('mascot',{rank:game.rank}) %></div><span class="lvbadge"><small>Lv</small><%=game.level%></span></div>
+  <div><p class="muted">Kamu sekarang</p><h1><%=R[game.rank][0]%> <%=game.title%></h1>
+    <div class="xpbar"><i style="width:<%=game.pct%>%"></i></div>
+    <p class="muted"><%=game.xp%> dari <%=game.nextXp%> XP menuju level <%=game.level+1%></p>
+    <p class="pills"><span class="pill fire">🔥 Streak <%=game.streak%> hari</span><span class="pill coin">🪙 <%=game.coins%> koin</span><span class="pill">⚡ <%=game.xp%> XP</span></p>
+    <p><a class="btn" href="/batches">Catat batch baru</a> <a class="btn ghost" href="/optimizer">Cari rencana terbaik</a></p></div>
+</section>
+<ol class="path"><% R.forEach((r,i)=>{ %><li class="<%= i<game.rank?'past':i===game.rank?'now':'' %>"><span><%= i>game.rank?'🔒':r[0] %></span><b><%=r[1]%></b><small>Lv <%= i*2+1 %><%= i<4?'-'+(i*2+2):'+' %></small></li><% }) %></ol>
+<section class="duo">
+  <div class="panel daily <%= game.daily.done?'ok-d':'' %>"><h3>🎯 Tantangan hari ini</h3><p class="big"><%=game.daily.text%></p>
+    <p class="status"><%= game.daily.done ? '✅ Selesai! Mantap.' : '⏳ Belum selesai. Yuk kerjakan di Catat Batch.' %></p></div>
+  <div class="panel"><h3>🏆 Papan peringkat</h3><ol class="board"><% game.board.forEach((p,i)=>{ %>
+    <li class="<%= p.me?'me':'' %>"><span class="pos"><%= ['🥇','🥈','🥉'][i]||(i+1) %></span><span><%=p.icon%> <%=p.name%></span><b><%=fmt(p.xp)%> XP</b></li><% }) %></ol></div>
+</section>
+<section class="stats">
+  <div><b><%=fmt(kg)%> kg</b>kopi diproduksi</div><div><b><%=batches.length%></b>batch tercatat</div>
+  <div><b><%=beans.length%></b>jenis biji</div><div><b><%=Math.round(qa)%>/100</b>kualitas rata-rata</div>
+</section>
+<h2>Koleksi pin <small><%=game.quests.filter(x=>x.done).length%> dari <%=game.quests.length%> didapat</small></h2>
+<section class="pins"><% game.quests.forEach(x=>{ %>
+  <article class="pin <%= x.done?'got':'' %>"><div class="disc"><%= x.done?x.icon:'🔒' %></div><h3><%=x.name%></h3><p><%=x.desc%></p>
+  <div class="xpbar sm"><i style="width:<%=x.cur/x.goal*100%>%"></i></div><small><%=x.cur%>/<%=x.goal%></small></article><% }) %></section>
+<h2>Batch terbaru</h2>
+<table><tr><th>Biji</th><th>Jumlah</th><th>Kualitas</th><th>XP</th></tr>
+<% batches.slice(0,5).forEach(b=>{ %><tr><td><%=b.Bean.name%> <small class="tag <%=b.Bean.type%>"><%=b.Bean.type%></small></td><td><%=b.kg%> kg</td><td><%=Math.round(make(b.Bean).quality())%></td><td class="xp">+<%=Game.xpOf(b)%></td></tr><% }) %></table>

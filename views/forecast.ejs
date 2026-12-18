@@ -1,0 +1,97 @@
+<%
+const has = kgs.length > 0;
+const N = Math.min(kgs.length, 10), off = kgs.length - N;
+const L = labels.slice(off).map(l => l.slice(8) + '/' + l.slice(5, 7)), K = kgs.slice(off), M = ma.slice(off);
+const peak = Math.max(...K, has ? next : 0, has ? nextLR : 0, 1), U = Math.max(1, Math.ceil(peak / 10));   // 1 karung = U kg
+const cnt = k => (k > 0 ? Math.max(1, Math.round(k / U)) : 0);
+const cols = N + 1, X = i => (i + .5) / cols * 100, Y = v => 100 - Math.min(100, v / (U * 10) * 100);
+const pts = []; M.forEach((v, i) => { if (v !== null) pts.push([X(i), Y(v)]); });
+const nextPt = [X(N), Y(has ? next : 0)];
+const pathSolid = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(2) + ' ' + p[1].toFixed(2)).join(' ');
+const pathDash = pts.length ? `M${pts[pts.length-1][0].toFixed(2)} ${pts[pts.length-1][1].toFixed(2)} L${nextPt[0].toFixed(2)} ${nextPt[1].toFixed(2)}` : '';
+const Yc = v => 100 - Math.min(100, Math.max(0, v) / (U * 10) * 100);
+const lrAt = i => lr.intercept + lr.slope * (off + i);
+const lrPath = `M${X(0).toFixed(2)} ${Yc(lrAt(0)).toFixed(2)} L${X(N - 1).toFixed(2)} ${Yc(lrAt(N - 1)).toFixed(2)} L${X(N).toFixed(2)} ${Yc(nextLR).toFixed(2)}`;
+const mood = growth >= 10 ? 'Wah, produksimu lagi naik daun!' : growth >= 0 ? 'Stabil dan manis. Pertahankan ya!' : 'Agak turun nih. Ayo seduh lebih banyak!';
+const rot = Math.max(-55, Math.min(55, -growth * 1.2));
+const dec = n => n.toFixed(1).replace('.', ',');
+let spiral = ''; for (let a = 0; a < 6.3 * 3; a += .25) { const r = 4 + a * 3.4; spiral += (a ? 'L' : 'M') + (Math.cos(a) * r).toFixed(1) + ' ' + (Math.sin(a) * r).toFixed(1) + ' '; }
+%>
+<h1>Prediksi produksi</h1>
+<p class="muted">Peramal kopi menumpuk karung hasil panen tiap hari. Tali merah adalah rata-rata bergerak 3 hari (ramalan utama), garis biru adalah tren regresi linear sebagai pembanding.</p>
+<section class="oracle" id="oracle">
+  <div class="awning"><span class="osign">RAMALAN KOPI</span></div>
+  <% if(!has){ %><p class="emptyw">Belum ada karung yang dipanen, jadi cangkirnya masih kosong. <a href="/batches">Catat batch pertamamu.</a></p><% } else { %>
+  <div class="ostage">
+    <div class="rack">
+      <div class="plot" style="--n:<%=cols%>">
+        <% K.forEach((k,i)=>{ %>
+        <div class="dcol"><em class="kgtag"><%=k%></em>
+          <div class="stack"><% for(let j=0;j<cnt(k);j++){ %><svg class="sk d" style="--d:<%= (i*0.11 + j*0.05).toFixed(2) %>s;--x:<%= j%2?3:-3 %>px;color:<%= j%2?'#d9a867':'#c9954f' %>" viewBox="0 0 120 50" preserveAspectRatio="none"><path d="M6 25 Q6 5 28 5 H92 Q114 5 114 25 Q114 45 92 45 H28 Q6 45 6 25Z" fill="currentColor" stroke="#3a1c1e" stroke-opacity=".45" stroke-width="2.5"/><path d="M14 15 H106 M14 25 H106 M14 35 H106" stroke="#3a1c1e" stroke-opacity=".13"/><path d="M60 5 V45" stroke="#5a3a1c" stroke-width="3" stroke-opacity=".5"/><path d="M18 13 Q30 9 44 10" stroke="#fff" stroke-opacity=".35" stroke-width="4" stroke-linecap="round" fill="none"/></svg><% } %></div>
+          <span class="dl"><%=L[i]%></span></div>
+        <% }) %>
+        <div class="dcol next"><em class="kgtag" id="nextTag">?</em>
+          <div class="stack"><% for(let j=0;j<cnt(next);j++){ %><svg class="sk ghost" data-j="<%=j%>" style="--x:<%= j%2?3:-3 %>px;color:#f0b44c" viewBox="0 0 120 50" preserveAspectRatio="none"><path d="M6 25 Q6 5 28 5 H92 Q114 5 114 25 Q114 45 92 45 H28 Q6 45 6 25Z" fill="currentColor" stroke="#3a1c1e" stroke-opacity=".45" stroke-width="2.5"/><path d="M60 5 V45" stroke="#5a3a1c" stroke-width="3" stroke-opacity=".5"/><path d="M18 13 Q30 9 44 10" stroke="#fff" stroke-opacity=".4" stroke-width="4" stroke-linecap="round" fill="none"/></svg><% } %></div>
+          <span class="dl">BESOK ✨</span></div>
+        <% if(pts.length){ %>
+        <div class="maov"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path class="mline" pathLength="1" d="<%=pathSolid%>"/><path class="mline dash" d="<%=pathDash%>"/><path class="mline lr" d="<%=lrPath%>"/></svg>
+          <% pts.forEach((p,i)=>{ %><i class="mdot" style="left:<%=p[0]%>%;top:<%=p[1]%>%;animation-delay:<%= (1.5+i*.1).toFixed(2) %>s"></i><% }) %>
+          <i class="mdot star" style="left:<%=nextPt[0]%>%;top:<%=nextPt[1]%>%"></i><i class="mdot lrdot" style="left:<%=X(N)%>%;top:<%=Yc(nextLR)%>%"></i></div><% } %>
+      </div>
+      <p class="rackfoot">1 karung ≈ <%=U%> kg &nbsp;·&nbsp; <span class="redline"></span> rata-rata 3 hari &nbsp;·&nbsp; <span class="redline blue"></span> tren regresi (R² <%=dec(lr.r2)%>)</p>
+    </div>
+    <aside class="cupside">
+      <div class="mwrap sm"><div class="bubble flat" id="obub"><%=mood%></div><div class="bob"><%- include('mascot',{rank:game.rank}) %></div></div>
+      <div class="cupwrap" id="cup">
+        <div class="steam"><i></i><i></i><i></i></div>
+        <svg class="cupsvg" viewBox="0 0 220 190" aria-hidden="true">
+          <defs><clipPath id="cl"><ellipse cx="110" cy="82" rx="68" ry="14"/></clipPath></defs>
+          <ellipse cx="110" cy="168" rx="92" ry="14" fill="#f8f0e4" stroke="#e0c6aa" stroke-width="3"/>
+          <path d="M178 96 Q216 94 206 126 Q198 150 166 148" fill="none" stroke="#f8f0e4" stroke-width="12" stroke-linecap="round"/>
+          <path d="M40 80 H180 Q180 160 110 166 Q40 160 40 80Z" fill="#fbf5ec" stroke="#e0c6aa" stroke-width="3"/>
+          <path d="M52 100 Q54 140 82 154" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".8"/>
+          <ellipse cx="110" cy="82" rx="70" ry="15" fill="#fbf5ec" stroke="#e0c6aa" stroke-width="3"/>
+          <ellipse cx="110" cy="82" rx="68" ry="14" fill="#3a1c1e"/>
+          <g clip-path="url(#cl)"><g transform="translate(110 82) scale(1 .2)"><g class="swirl"><path d="<%=spiral%>" fill="none" stroke="#c4956a" stroke-width="9" stroke-linecap="round" opacity=".75"/></g></g></g>
+        </svg>
+      </div>
+      <div class="post"><b class="arr" style="--rot:<%=rot.toFixed(0)%>deg">➜</b><span><%= growth>=0 ? '+' : '' %><%=dec(growth)%>% dari kemarin</span></div>
+      <button class="lever" id="brew">Seduh ramalan besok</button>
+    </aside>
+  </div>
+  <% } %>
+</section>
+<% if(has){ %>
+<script src="/truck.js?v=<%=v%>"></script>
+<script>
+(() => {
+  const NEXT = <%=next%>, LR = <%=nextLR%>, $ = id => document.getElementById(id), root = $('oracle');
+  const ghosts = [...document.querySelectorAll('.dcol.next .sk')], tag = $('nextTag'), cup = $('cup');
+  const dec = n => n.toFixed(1).replace('.', ','), mood = $('obub').textContent;
+  let busy = false;
+  function burst() {
+    for (let i = 0; i < 26; i++) {
+      const c = document.createElement('i'); c.className = 'cf';
+      c.style.cssText = `left:${40 + Math.random() * 30}%;background:${['#c4956a','#ffd76a','#8fae4a','#e98a7a'][i % 4]};animation-delay:${Math.random() * .6}s;animation-duration:${2 + Math.random() * 1.5}s;animation-iteration-count:1;border-radius:50%`;
+      root.appendChild(c); setTimeout(() => c.remove(), 4000);
+    }
+  }
+  function brew() {
+    if (busy) return; busy = true;
+    ghosts.forEach(g => g.classList.remove('real')); ghosts.forEach(g => g.classList.add('ghost'));
+    tag.textContent = '?'; $('brew').disabled = true; $('brew').textContent = 'Lagi menyeduh...';
+    $('obub').textContent = 'Hmm, kubaca dulu ampasnya...'; cup.classList.add('brew');
+    setTimeout(() => {
+      cup.classList.remove('brew');
+      ghosts.forEach((g, k) => setTimeout(() => { g.classList.remove('ghost'); g.classList.add('real'); }, k * 110));
+      Truck.countUp(tag, NEXT, n => dec(n) + ' kg', 1000);
+      burst();
+      setTimeout(() => { $('obub').textContent = 'Rata-rata bergerak: ' + dec(NEXT) + ' kg. Regresi linear: ' + dec(LR) + ' kg. ' + mood; $('brew').disabled = false; $('brew').textContent = 'Seduh lagi'; busy = false; }, ghosts.length * 110 + 500);
+    }, 1700);
+  }
+  $('brew').addEventListener('click', brew);
+  setTimeout(brew, 2200);   // ramalan keluar sendiri setelah tumpukan selesai jatuh
+})();
+</script>
+<% } %>

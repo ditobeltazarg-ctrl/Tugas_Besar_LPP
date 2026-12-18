@@ -1,0 +1,36 @@
+<%# Truk pengantar kopi. Karung dimasukkan ke .bed lewat public/truck.js %>
+<div class="dock" id="<%=id%>">
+  <div class="road"></div>
+  <div class="truck">
+    <svg class="tback" viewBox="0 0 760 300" aria-hidden="true">
+      <ellipse cx="380" cy="292" rx="350" ry="8" fill="#000" opacity=".35"/>
+      <rect x="14" y="244" width="700" height="16" rx="4" fill="#2d2018"/>
+      <rect x="28" y="140" width="500" height="92" fill="#5f3a1c"/>
+      <path d="M28 160 H528 M28 182 H528 M28 204 H528" stroke="#000" stroke-opacity=".25" stroke-width="2"/>
+      <rect x="24" y="226" width="506" height="22" fill="#8a5a30"/>
+      <path d="M24 238 H530" stroke="#0003"/>
+    </svg>
+    <div class="bed"></div>
+    <svg class="tfront" viewBox="0 0 760 300" aria-hidden="true">
+      <% [120,215,640].forEach(x=>{ %>
+      <g class="wh" style="transform-origin:<%=x%>px 262px"><circle cx="<%=x%>" cy="262" r="30" fill="#1b1411"/><circle cx="<%=x%>" cy="262" r="15" fill="#b9b2a6"/>
+        <path d="M<%=x%> 232 V292 M<%=x-30%> 262 H<%=x+30%> M<%=x-21%> 241 L<%=x+21%> 283 M<%=x+21%> 241 L<%=x-21%> 283" stroke="#6d675e" stroke-width="3"/><circle cx="<%=x%>" cy="262" r="5" fill="#3b3128"/></g>
+      <% }) %>
+      <rect x="10" y="222" width="530" height="30" rx="3" fill="#a8743f" stroke="#5a3519" stroke-width="3"/>
+      <path d="M10 232 H540 M10 242 H540" stroke="#5a3519" stroke-opacity=".4"/>
+      <text x="275" y="244" text-anchor="middle" font-family="Stardos Stencil,serif" font-size="17" fill="#f6ecd2" letter-spacing="3">BARISTA QUEST</text>
+      <rect x="8" y="70" width="16" height="182" rx="3" fill="#7a4b26" stroke="#3b2210" stroke-width="2"/>
+      <rect x="524" y="58" width="20" height="194" rx="3" fill="#7a4b26" stroke="#3b2210" stroke-width="2"/>
+      <path d="M534 70 V222 M524 100 H544 M524 130 H544 M524 160 H544 M524 190 H544" stroke="#3b2210" stroke-opacity=".6" stroke-width="2"/>
+      <rect x="549" y="62" width="9" height="46" rx="3" fill="#5b5b5b"/>
+      <circle class="puff" cx="553" cy="56" r="7" fill="#fff" opacity=".7"/><circle class="puff p2" cx="553" cy="56" r="7" fill="#fff" opacity=".7"/><circle class="puff p3" cx="553" cy="56" r="7" fill="#fff" opacity=".7"/>
+      <path d="M548 252 V118 Q548 100 568 98 L640 96 Q656 96 664 110 L690 156 L716 162 Q728 166 728 182 V252 Z" fill="#8a4a2c" stroke="#3b2210" stroke-width="3"/>
+      <rect x="549" y="206" width="178" height="12" fill="#f0b44c"/>
+      <path d="M574 112 L632 110 Q644 110 650 120 L668 152 H574 Z" fill="#bfe3ee" stroke="#3b2210" stroke-width="3"/>
+      <path d="M574 112 L600 112 L584 152 H574 Z" fill="#fff" opacity=".35"/>
+      <rect x="604" y="168" width="16" height="5" rx="2" fill="#3b2210"/>
+      <circle cx="720" cy="190" r="8" fill="#ffe08a" stroke="#3b2210" stroke-width="2"/>
+      <rect x="716" y="236" width="22" height="16" rx="3" fill="#3b3128"/>
+    </svg>
+  </div>
+</div>

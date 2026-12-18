@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Barista Quest</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;800&family=Stardos+Stencil:wght@700&family=Caveat:wght@500;700&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css?v=<%= v %>"></head><body>
+<header class="top"><a class="logo" href="/"><span>🌰</span>Barista Quest</a>
+<nav><% [['/','Beranda'],['/beans','Koleksi Biji'],['/batches','Catat Batch'],['/optimizer','Optimasi'],['/forecast','Prediksi'],['/recommend','Asisten AI']].forEach(l=>{ %>
+<a href="<%=l[0]%>" class="<%= path===l[0]?'on':'' %>"><%=l[1]%></a><% }) %></nav>
+<div class="chip"><span title="Streak">🔥 <%=game.streak%></span><span title="Koin">🪙 <%=game.coins%></span><b>Lv <%=game.level%></b><i><u style="width:<%=game.pct%>%"></u></i></div></header>
+<% if(q.gain){ %><div class="toast"><b>+<%=q.gain%> XP</b><span><%= q.lvl ? 'Level naik! ' : '' %><%= q.def==='0' ? 'Lolos QC, 0 cacat ✨' : (q.def ? q.def+' cacat terdeteksi QC' : 'Batch tercatat') %></span></div><% } %>
+<% if(q.lvl){ %><div class="modal" id="lvm"><div class="mcard"><div class="rays"></div><div class="bob"><%- include('mascot',{rank:game.rank}) %></div>
+<h2>Level <%=q.lvl%> tercapai!</h2><p><%=Game.RANKS[game.rank][0]%> Kamu sekarang <b><%=game.title%></b></p><button class="btn" onclick="document.getElementById('lvm').remove()">Lanjut ngopi</button></div></div>
+<script>for(let i=0;i<70;i++){const c=document.createElement('i');c.className='cf';c.style.cssText=`left:${Math.random()*100}vw;background:${['#c4956a','#6b3a26','#f0b44c','#8fae4a','#e98a7a'][i%5]};animation-delay:${Math.random()*1.5}s;animation-duration:${2+Math.random()*2}s;transform:rotate(${Math.random()*360}deg)`;document.getElementById('lvm').appendChild(c)}</script><% } %>
+<main><%- body %></main>
+<footer>Barista Quest · Node.js, Express, Sequelize, EJS</footer></body></html>

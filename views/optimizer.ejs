@@ -1,0 +1,57 @@
+<h1>Optimasi produksi</h1>
+<p class="muted">Geser tuas anggaran dan kapasitas, lalu lihat truk terisi karung yang paling untung lebih dulu. Algoritma greedy memilih biji dengan margin × kualitas per rupiah modal tertinggi, dengan batas porsi per biji.</p>
+<% if(!beans.length){ %><p class="emptyw" style="background:#4d3019;border-radius:20px">Gudang masih kosong, truk belum ada yang dimuat. <a href="/beans/new">Tambahkan biji dulu.</a></p><% } else { %>
+<section class="warehouse depot">
+  <div class="whtop"><i class="lamp l1"></i><i class="lamp l2"></i><div class="sign">RUANG MUAT</div>
+    <div class="chalk">Muatan truk<b id="kgNow">0 kg</b><span id="profNow">laba Rp 0</span></div></div>
+  <div class="depotgrid">
+    <div>
+      <%- include('truck',{id:'scene'}) %>
+      <ul class="legend" id="legend"></ul>
+      <div class="crew"><div class="mwrap sm"><div class="bob"><%- include('mascot',{rank:game.rank}) %></div></div><div class="bubble flat" id="say">Geser tuasnya, aku siap angkat karung!</div></div>
+    </div>
+    <aside class="jarbox"><div class="jar"><div class="lid"></div><div class="glass"><div class="coins" id="coins"></div></div></div><p>Sisa uang<b id="left">Rp 0</b></p></aside>
+  </div>
+</section>
+<form class="machine control" method="post" action="/optimizer">
+  <div class="mhead">PANEL JURAGAN <span class="led"></span></div>
+  <div class="mrow">
+    <label>🪙 Anggaran<div class="readout"><b id="bOut">Rp 5.000.000</b></div>
+      <input type="range" class="dial" id="budget" name="budget" min="500000" max="20000000" step="250000" value="5000000"></label>
+    <label>📦 Kapasitas truk<div class="readout"><b id="cOut">80 kg</b></div>
+      <input type="range" class="dial" id="capacity" name="capacity" min="10" max="300" step="5" value="80"></label>
+  </div>
+  <div class="mrow">
+    <label>⚖️ Maks. porsi per biji<div class="readout"><b id="sOut">60%</b></div>
+      <input type="range" class="dial" id="share" name="share" min="20" max="100" step="10" value="60"></label>
+    <p class="hint">Makin kecil, muatan makin beragam. Satu pemasok tidak boleh menguasai seluruh truk.</p>
+  </div>
+  <button class="lever">Berangkatkan truk dan simpan rencana</button>
+</form>
+<script src="/truck.js?v=<%=v%>"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), bed = $('scene').querySelector('.bed');
+  let timer, seq = 0, first = true;
+  async function update() {
+    const my = ++seq, b = +$('budget').value, c = +$('capacity').value, sh = +$('share').value;
+    $('bOut').textContent = Truck.rp(b); $('cOut').textContent = c + ' kg'; $('sOut').textContent = sh + '%';
+    const r = await (await fetch(`/optimizer/preview?budget=${b}&capacity=${c}&share=${sh}`)).json();
+    if (my !== seq) return;
+    Truck.paint(bed, r.plan, c, first ? { drop: true, step: .07 } : {}); first = false;
+    Truck.legend($('legend'), r.plan);
+    $('kgNow').textContent = r.kg.toFixed(1).replace('.', ',') + ' kg';
+    $('profNow').textContent = 'laba ' + Truck.rp(r.profit);
+    const rest = Math.max(0, b - r.cost);
+    $('coins').style.height = Math.round(rest / b * 100) + '%';
+    $('left').textContent = Truck.rp(rest);
+    const gap = c - r.kg, say = $('say');
+    say.textContent = r.kg === 0 ? 'Anggarannya terlalu kecil, belum ada karung yang terbeli.'
+      : gap < 0.5 ? 'Truk penuh! Pas banget, siap jalan.'
+      : rest < b * 0.03 ? 'Uang habis duluan, truk masih lowong ' + gap.toFixed(0) + ' kg.' : 'Masih ada ruang, ayo tambah anggaran.';
+  }
+  ['budget', 'capacity', 'share'].forEach(i => $(i).addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(update, 50); }));
+  update();
+})();
+</script>
+<% } %>

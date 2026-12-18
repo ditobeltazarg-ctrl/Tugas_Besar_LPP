@@ -1,0 +1,9 @@
+<h1><%= bean?'Ubah '+bean.name:'Tambah biji baru' %></h1>
+<form class="form" method="post" action="<%= bean?'/beans/'+bean.id:'/beans' %>">
+<label>Nama<input name="name" required value="<%= bean?bean.name:'' %>"></label>
+<label>Jenis<select name="type"><% ['Arabica','Robusta'].forEach(t=>{ %><option <%= bean&&bean.type===t?'selected':'' %>><%=t%></option><% }) %></select></label>
+<div class="two"><label>Modal per kg (Rp)<input type="number" name="cost" required min="1" value="<%= bean?bean.cost:'' %>"></label>
+<label>Harga jual per kg (Rp)<input type="number" name="price" required min="1" value="<%= bean?bean.price:'' %>"></label></div>
+<div class="two"><label>Aroma (1-10)<input type="number" name="aroma" min="1" max="10" required value="<%= bean?bean.aroma:'' %>"></label>
+<label>Body (1-10)<input type="number" name="body" min="1" max="10" required value="<%= bean?bean.body:'' %>"></label></div>
+<button class="btn">Simpan biji</button> <a class="btn ghost" href="/beans">Batal</a></form>

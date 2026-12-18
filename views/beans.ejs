@@ -1,0 +1,18 @@
+<div class="head"><h1>Gudang kopi</h1><a class="btn" href="/beans/new">Tambah karung baru</a></div>
+<p class="muted">Setiap jenis biji disimpan dalam satu karung. Tanda kelangkaan di kertas label mengikuti skor kualitasnya.</p>
+<% const leg=beans.filter(b=>make(b).quality()>=90).length; %>
+<section class="warehouse">
+  <div class="whtop"><i class="lamp l1"></i><i class="lamp l2"></i><div class="sign">GUDANG KOPI</div>
+    <div class="chalk">Stok hari ini<b><%=beans.length%> jenis biji</b><span><%=leg%> Legendary</span></div></div>
+  <% for(let i=0;i<beans.length;i+=3){ %><div class="shelf"><% beans.slice(i,i+3).forEach(b=>{ const qv=Math.round(make(b).quality()), rr=Game.rarity(qv); %>
+    <figure class="slot r-<%=rr[1]%>">
+      <div class="sack"><%- include('sack',{id:b.id,type:b.type}) %><div class="stencil"><%=b.name%><small><%=b.type%></small></div></div>
+      <figcaption class="paper"><span class="stamp"><%=rr[0]%></span>
+        <div class="meter"><i style="width:<%=qv%>%"></i></div>
+        <p>Kualitas <b><%=qv%></b>/100 · aroma <%=b.aroma%>, body <%=b.body%></p>
+        <p>Modal Rp <%=fmt(b.cost)%><br>Jual Rp <%=fmt(b.price)%>/kg</p>
+        <p class="act"><a href="/beans/<%=b.id%>/edit">Ubah</a>
+        <form method="post" action="/beans/<%=b.id%>/delete" onsubmit="return confirm('Hapus <%=b.name%> beserta batch-nya?')"><button class="link">Buang karung</button></form></p></figcaption>
+    </figure><% }) %></div><% } %>
+  <% if(!beans.length){ %><p class="emptyw">Gudang masih kosong. Tambahkan karung pertamamu untuk mulai mengumpulkan XP.</p><% } %>
+</section>
