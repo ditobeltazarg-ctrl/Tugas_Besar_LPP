@@ -1,0 +1,22 @@
+erDiagram
+  BEAN ||--o{ BATCH : "memiliki banyak"
+  BEAN {
+    INTEGER id PK
+    STRING name
+    STRING type
+    FLOAT cost
+    FLOAT price
+    INTEGER aroma
+    INTEGER body
+    DATETIME createdAt
+    DATETIME updatedAt
+  }
+  BATCH {
+    INTEGER id PK
+    INTEGER BeanId FK
+    FLOAT kg
+    INTEGER defects
+    STRING note
+    DATETIME createdAt
+    DATETIME updatedAt
+  }

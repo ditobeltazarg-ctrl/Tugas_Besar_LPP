@@ -1,0 +1,52 @@
+classDiagram
+  direction LR
+  class Coffee {
+    +String name
+    +String type
+    +Number cost
+    +Number price
+    +Number aroma
+    +Number body
+    +margin() Number
+    +quality() Number
+    +defectRate() Number
+  }
+  class Arabica {
+    +quality() Number
+  }
+  class Robusta {
+    +quality() Number
+    +defectRate() Number
+  }
+  class Inspector {
+    +poisson(lambda) Number$
+    +inspect(bean, kg) Number$
+  }
+  class Planner {
+    +optimize(beans, budget, capacity, maxShare)$
+    +movingAverage(data, w)$
+    +forecast(data, w)$
+    +regression(data)$
+    +forecastLR(data)$
+    +growth(data)$
+  }
+  class Recommender {
+    +recommend(beans, pref)$
+  }
+  class Game {
+    +batches
+    +beans
+    +xpOf(batch)$
+    +levelOf(xp)$
+    +xp
+    +level
+    +streak
+    +quests
+    +board
+  }
+  Coffee <|-- Arabica
+  Coffee <|-- Robusta
+  Inspector ..> Coffee : memakai make()
+  Planner ..> Coffee : memakai make()
+  Game ..> Coffee : memakai make()
+  Recommender ..> Coffee : fitur biji
